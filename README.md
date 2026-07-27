@@ -38,26 +38,27 @@ pip install pandas numpy kagglehub
 
 ## Usage
 
-### 1. Default Mode (Automatic Kaggle Download)
-If no command-line arguments are provided, the script downloads the latest international football match dataset from Kaggle (`martj42/international-football-results-from-1872-to-2017`) and saves the ratings dataset to `international_football_results_3elo.csv`:
+### 1. Default Mode
+If no command-line arguments are provided, the script reads from `./data/results.csv` by default and saves the calculated ratings dataset to `data/results_3elo.csv`. If no dataset is found in `./data/`, it attempts to download the latest international football match dataset from Kaggle (`martj42/international-football-results-from-1872-to-2017`):
 
 ```bash
 python compute_3elo.py
+# Output generated: data/results_3elo.csv
 ```
 
 ### 2. Custom Input File
-Pass a custom match CSV file as the first parameter. The output file will automatically append `_3elo` to the input filename:
+Pass a custom match CSV file as the first parameter. The output file will automatically be saved to the `data/` folder with `_3elo` appended to the filename stem:
 
 ```bash
 python compute_3elo.py my_matches.csv
-# Output generated: my_matches_3elo.csv
+# Output generated: data/my_matches_3elo.csv
 ```
 
 ### 3. Custom Input & Output Files
 Specify both the input and output file paths explicitly:
 
 ```bash
-python compute_3elo.py my_matches.csv rated_matches_output.csv
+python compute_3elo.py my_matches.csv custom_output.csv
 ```
 
 ## Input Data Requirements

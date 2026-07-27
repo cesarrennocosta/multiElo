@@ -19,12 +19,13 @@ Optimal Parameters:
   - Style K-factor Scale (K_scale): 1.0471
 
 Usage:
-  1. Default (downloads latest Kaggle dataset):
+  1. Default (reads from ./data/results.csv by default, or downloads latest Kaggle dataset):
      python compute_3elo.py
+     -> Produces 'data/results_3elo.csv'
 
   2. Specify input CSV file:
      python compute_3elo.py my_matches.csv
-     -> Produces 'my_matches_3elo.csv'
+     -> Produces 'data/my_matches_3elo.csv'
 
   3. Specify input and output CSV files:
      python compute_3elo.py my_matches.csv custom_output.csv
@@ -55,15 +56,29 @@ from typing import Dict, Tuple
 
 def download_kaggle_dataset() -> str:
     """
-    Downloads the latest international football results dataset from Kaggle via kagglehub.
-    Falls back to local CSV files if kagglehub is not installed or unavailable.
+    Locates the international football results dataset.
+    Reads from the local ./data folder by default, falls back to downloading
+    from Kaggle via kagglehub if unavailable, or checks root fallback paths.
 
     Returns:
-        str: Path to the downloaded or fallback CSV file.
+        str: Path to the dataset CSV file.
     """
+    # 1. Check local ./data directory first
+    data_dir_candidates = [
+        os.path.join("data", "results.csv"),
+        os.path.join(".", "data", "results.csv"),
+        os.path.join("data", "world_cup_features_dataset_with_ratings.csv"),
+        os.path.join("data", "world_cup_features_dataset.csv"),
+    ]
+    for candidate in data_dir_candidates:
+        if os.path.exists(candidate):
+            print(f"Using local dataset from ./data folder: {os.path.abspath(candidate)}")
+            return candidate
+
+    # 2. Try Kaggle download via kagglehub if available
     try:
         import kagglehub
-        print("Downloading latest dataset from Kaggle (martj42/international-football-results-from-1872-to-2017)...")
+        print("Dataset not found in ./data. Downloading latest dataset from Kaggle (martj42/international-football-results-from-1872-to-2017)...")
         download_path = kagglehub.dataset_download("martj42/international-football-results-from-1872-to-2017")
         print(f"Dataset downloaded to directory: {download_path}")
         
@@ -83,10 +98,10 @@ def download_kaggle_dataset() -> str:
     except Exception as e:
         print(f"Notice: kagglehub download unavailable ({e}). Checking local fallback CSV files...")
 
-    # Fallback to local files if kagglehub fails
+    # 3. Fallback to root local CSV files
     local_candidates = [
         "results.csv",
-        "datset/world_cup_features_dataset_with_ratings.csv",
+        "world_cup_features_dataset_with_ratings.csv",
         "world_cup_features_dataset.csv"
     ]
     for candidate in local_candidates:
@@ -95,7 +110,7 @@ def download_kaggle_dataset() -> str:
             return candidate
 
     raise FileNotFoundError(
-        "Could not download dataset via kagglehub or locate local fallback CSV file (results.csv)."
+        "Could not locate dataset in ./data folder, download via kagglehub, or locate local fallback CSV file (results.csv)."
     )
 
 
@@ -252,17 +267,22 @@ def main():
 
     # Determine input dataset source
     if input_file is None:
-        print("\nNo input CSV provided. Attempting to download latest dataset from Kaggle...")
+        print("\nNo input CSV provided. Checking ./data folder for dataset...")
         input_file = download_kaggle_dataset()
-        if output_file is None:
-            output_file = "international_football_results_3elo.csv"
     else:
         if not os.path.exists(input_file):
             print(f"Error: Input file '{input_file}' not found.")
             sys.exit(1)
-        if output_file is None:
-            base, ext = os.path.splitext(input_file)
-            output_file = f"{base}_3elo{ext if ext else '.csv'}"
+
+    if output_file is None:
+        filename = os.path.basename(input_file)
+        base, ext = os.path.splitext(filename)
+        output_file = os.path.join("data", f"{base}_3elo{ext if ext else '.csv'}")
+
+    # Ensure output directory exists
+    output_dir = os.path.dirname(output_file)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
 
     print(f"\nInput file:  {os.path.abspath(input_file)}")
     print(f"Output file: {os.path.abspath(output_file)}")
