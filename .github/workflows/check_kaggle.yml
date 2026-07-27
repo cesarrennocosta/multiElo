@@ -1,0 +1,40 @@
+name: Check Kaggle Dataset Update
+
+on:
+  schedule:
+    # Runs daily at midnight UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual run from GitHub interface
+
+jobs:
+  check-kaggle:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+
+      - name: Check Kaggle Dataset for Updates
+        id: check_step
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/check_dataset.py
+
+      - name: Commit updated timestamp if changed
+        if: steps.check_step.outputs.updated == 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add dataset_last_updated.txt
+          git commit -m "Update last recorded Kaggle dataset timestamp"
+          git push
