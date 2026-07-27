@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install kaggle
+          pip install kaggle pandas numpy
 
       - name: Check Kaggle Dataset for Updates
         id: check_step
@@ -30,11 +30,15 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: python scripts/check_dataset.py
 
-      - name: Commit updated timestamp if changed
+      - name: Compute 3-Elo Ratings
+        if: steps.check_step.outputs.updated == 'true'
+        run: python compute_3elo.py
+
+      - name: Commit updated dataset and ratings
         if: steps.check_step.outputs.updated == 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add dataset_last_updated.txt
-          git commit -m "Update last recorded Kaggle dataset timestamp"
+          git add data/
+          git commit -m "Update Kaggle dataset files and 3-Elo ratings"
           git push

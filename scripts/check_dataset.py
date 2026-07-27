@@ -2,8 +2,9 @@ import os
 import sys
 from kaggle.api.kaggle_api_extended import KaggleApi
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATASET_SLUG = "martj42/international-football-results-from-1872-to-2017"
-DATA_DIR = "../data"
+DATA_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "data"))
 TIMESTAMP_FILE = os.path.join(DATA_DIR, "dataset_last_updated.txt")
 
 # Ensure target data directory exists
