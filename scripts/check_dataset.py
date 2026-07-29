@@ -1,6 +1,6 @@
 import os
 import sys
-from kaggle.api.kaggle_api_extended import KaggleApi
+import json
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATASET_SLUG = "martj42/international-football-results-from-1872-to-2017"
@@ -10,9 +10,69 @@ TIMESTAMP_FILE = os.path.join(DATA_DIR, "dataset_last_updated.txt")
 # Ensure target data directory exists
 os.makedirs(DATA_DIR, exist_ok=True)
 
-# Initialize Kaggle API
-api = KaggleApi()
-api.authenticate()
+
+def setup_kaggle_credentials():
+    """
+    Sets up Kaggle API credentials from environment variables if kaggle.json is not present.
+    Supports KAGGLE_API_TOKEN (JSON string or username:key) and KAGGLE_USERNAME / KAGGLE_KEY.
+    """
+    kaggle_dir = os.path.expanduser("~/.config/kaggle")
+    kaggle_json_path = os.path.join(kaggle_dir, "kaggle.json")
+    alt_kaggle_json = os.path.expanduser("~/.kaggle/kaggle.json")
+
+    if os.path.exists(kaggle_json_path) or os.path.exists(alt_kaggle_json):
+        return
+
+    api_token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+    username = os.environ.get("KAGGLE_USERNAME", "").strip()
+    key = os.environ.get("KAGGLE_KEY", "").strip()
+
+    os.makedirs(kaggle_dir, exist_ok=True)
+
+    if api_token:
+        try:
+            # Check if KAGGLE_API_TOKEN is a JSON string
+            token_data = json.loads(api_token)
+            with open(kaggle_json_path, "w") as f:
+                json.dump(token_data, f)
+            os.chmod(kaggle_json_path, 0o600)
+            print("Successfully created kaggle.json from KAGGLE_API_TOKEN JSON.")
+            return
+        except json.JSONDecodeError:
+            if ":" in api_token:
+                u, k = api_token.split(":", 1)
+                os.environ["KAGGLE_USERNAME"] = u.strip()
+                os.environ["KAGGLE_KEY"] = k.strip()
+                token_data = {"username": u.strip(), "key": k.strip()}
+                with open(kaggle_json_path, "w") as f:
+                    json.dump(token_data, f)
+                os.chmod(kaggle_json_path, 0o600)
+                print("Successfully created kaggle.json from KAGGLE_API_TOKEN (username:key).")
+                return
+
+    if username and key:
+        token_data = {"username": username, "key": key}
+        with open(kaggle_json_path, "w") as f:
+            json.dump(token_data, f)
+        os.chmod(kaggle_json_path, 0o600)
+        print("Successfully created kaggle.json from KAGGLE_USERNAME and KAGGLE_KEY.")
+        return
+
+
+# Run credential setup before importing Kaggle API module
+setup_kaggle_credentials()
+
+try:
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+except Exception as e:
+    print(f"Error: Kaggle authentication failed ({e}).")
+    print("Please set KAGGLE_API_TOKEN (or KAGGLE_USERNAME and KAGGLE_KEY) in repository secrets.")
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as gh_out:
+            gh_out.write("updated=false\n")
+    sys.exit(0)
 
 # Search specifically for this dataset slug to get its metadata object
 datasets = api.dataset_list(search=DATASET_SLUG)

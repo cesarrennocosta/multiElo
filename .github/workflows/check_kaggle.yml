@@ -28,6 +28,8 @@ jobs:
         id: check_step
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python scripts/check_dataset.py
 
       - name: Compute 3-Elo Ratings
