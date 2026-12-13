@@ -32,9 +32,11 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python scripts/check_dataset.py
 
-      - name: Compute 3-Elo Ratings
+      - name: Compute 1EloCac & 3-Elo Ratings
         if: steps.check_step.outputs.updated == 'true'
-        run: python compute_3elo.py
+        run: |
+          python compute_1elocac.py
+          python compute_3elo.py
 
       - name: Commit updated dataset and ratings
         if: steps.check_step.outputs.updated == 'true'
@@ -42,5 +44,5 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add data/
-          git commit -m "Update Kaggle dataset files and 3-Elo ratings"
+          git commit -m "Update Kaggle dataset files and 1EloCac / 3-Elo ratings"
           git push
