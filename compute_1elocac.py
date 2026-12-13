@@ -74,22 +74,22 @@ import numpy as np
 import pandas as pd
 
 # =============================================================================
-# Optimal 1EloCac Parameters (Table 7, Winning Seed 111)
+# Optimal 1EloCac Parameters (Table 7, Winning Seed 111 — full Optuna precision)
 # =============================================================================
 DEFAULT_1ELOCAC_PARAMS: Dict[str, object] = {
-    "K_friendly": 39.4252,
-    "K_minor": 39.4351,
-    "K_qual": 42.1598,
-    "K_major": 42.7264,
-    "K_WC": 45.3312,
+    "K_friendly": 39.42516601603198,
+    "K_minor": 39.43506154779161,
+    "K_qual": 42.15984390261263,
+    "K_major": 42.72639763512817,
+    "K_WC": 45.33116107724414,
     "H_init": 100.0,
-    "K_H": 0.1636,
+    "K_H": 0.16362834001425254,
     "adapt_mode": "mean",
     "H_max": 500.0,
-    "divisor_overall": 544.6134,
-    "G2": 1.8863,
-    "a_margin": 0.5631,
-    "b_margin": 0.9039,
+    "divisor_overall": 544.6134053028836,
+    "G2": 1.8862626973802304,
+    "a_margin": 0.5630989678580446,
+    "b_margin": 0.903904000018588,
     "max_margin": 6,
     "initial_rating": 1500.0,
 }
